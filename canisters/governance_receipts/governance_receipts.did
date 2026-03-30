@@ -1,0 +1,79 @@
+// Governance Receipts Canister - ICRC-7 NFT receipts
+// Phase 2 only
+
+type TokenId = text;
+type Principal = principal;
+type PoolId = text;
+
+// ICRC-7 compatible NFT receipt
+type GovernanceReceipt = record {
+  token_id: TokenId;
+  owner: Principal;
+  pool_id: PoolId;
+  deposit_amount: nat; // Original deposit amount
+  voting_power: nat;   // Calculated voting power
+  minted_at: nat64;
+  metadata: vec record { text; MetadataValue };
+};
+
+type MetadataValue = variant {
+  Text: text;
+  Nat: nat;
+  Int: int;
+  Blob: blob;
+};
+
+// Mint request from funding pool
+type MintRequest = record {
+  to: Principal;
+  pool_id: PoolId;
+  deposit_amount: nat;
+  voting_power: nat;
+};
+
+// Errors
+type ReceiptError = variant {
+  TokenNotFound;
+  Unauthorized;
+  InvalidMetadata;
+  SupplyCapReached;
+  AlreadyMinted;
+};
+
+// Service interface - ICRC-7 compatible
+service : {
+  // ICRC-7 Standard Methods
+  icrc7_collection_metadata: () -> (vec record { text; MetadataValue }) query;
+  icrc7_symbol: () -> (text) query;
+  icrc7_name: () -> (text) query;
+  icrc7_description: () -> (opt text) query;
+  icrc7_logo: () -> (opt text) query;
+  icrc7_total_supply: () -> (nat) query;
+  icrc7_supply_cap: () -> (opt nat) query;
+  
+  // Token queries
+  icrc7_owner_of: (token_ids: vec TokenId) -> (vec opt record { token_id: TokenId; account: Principal }) query;
+  icrc7_balance_of: (account: Principal) -> (nat) query;
+  icrc7_tokens: (prev: opt TokenId, take: opt nat) -> (vec TokenId) query;
+  icrc7_tokens_of: (account: Principal, prev: opt TokenId, take: opt nat) -> (vec TokenId) query;
+  icrc7_token_metadata: (token_ids: vec TokenId) -> (vec opt vec record { text; MetadataValue }) query;
+  
+  // Governance-specific methods
+  mint: (req: MintRequest) -> (variant { Ok: TokenId; Err: ReceiptError });
+  burn: (token_id: TokenId) -> (variant { Ok: null; Err: ReceiptError });
+  
+  // Get receipt details
+  get_receipt: (token_id: TokenId) -> (opt GovernanceReceipt) query;
+  get_receipts_by_pool: (pool_id: PoolId) -> (vec GovernanceReceipt) query;
+  get_receipts_by_owner: (owner: Principal) -> (vec GovernanceReceipt) query;
+  
+  // Voting power
+  get_voting_power: (token_id: TokenId) -> (opt nat) query;
+  get_total_voting_power: (pool_id: PoolId) -> (nat) query;
+  
+  // Update voting power (called by governance canister after new deposits)
+  recalculate_voting_power: (pool_id: PoolId) -> (variant { Ok: nat; Err: ReceiptError });
+  
+  // Admin
+  set_authorized_minter: (canister: principal) -> (variant { Ok: null; Err: ReceiptError });
+}

@@ -1,0 +1,28 @@
+{
+  "name": "teachers-command-center",
+  "version": "7.0.0",
+  "description": "All-in-one workspace for educators",
+  "private": true,
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:generate": "supabase db diff -f",
+    "db:migrate": "supabase db push",
+    "db:seed": "node scripts/seed-demo.js",
+    "canister:deploy": "dfx deploy",
+    "canister:local": "dfx start --clean && dfx deploy",
+    "postinstall": "pnpm db:generate"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.0.0"
+  },
+  "packageManager": "pnpm@8.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

@@ -1,0 +1,111 @@
+// Funding Pool Canister - ckUSDC deposits and management
+// Phase 2 only
+
+type PoolId = text;
+type TeacherId = principal;
+type Amount = nat; // ckUSDC with 6 decimals
+
+type FundingPool = record {
+  id: PoolId;
+  teacher_id: TeacherId;
+  name: text;
+  description: text;
+  goal_amount: Amount;
+  current_amount: Amount;
+  donor_count: nat;
+  status: PoolStatus;
+  created_at: nat64;
+  end_date: opt nat64;
+  governance_canister: principal;
+};
+
+type PoolStatus = variant {
+  Active;
+  Paused;
+  Completed;
+  Cancelled;
+};
+
+type Deposit = record {
+  id: text;
+  pool_id: PoolId;
+  donor: principal;
+  amount: Amount;
+  tx_hash: text;
+  timestamp: nat64;
+  message: opt text;
+  is_anonymous: bool;
+};
+
+type Reserve = record {
+  id: text;
+  pool_id: PoolId;
+  amount: Amount;
+  description: text;
+  proposed_at: nat64;
+  expires_at: nat64;
+  status: ReserveStatus;
+};
+
+type ReserveStatus = variant {
+  Pending;
+  Approved;
+  Rejected;
+  Expired;
+};
+
+type Payout = record {
+  id: text;
+  pool_id: PoolId;
+  recipient: text;
+  amount: Amount;
+  description: text;
+  executed_at: nat64;
+  proposal_id: text;
+};
+
+// Errors
+type FundingError = variant {
+  PoolNotFound;
+  InsufficientFunds;
+  InvalidAmount;
+  Unauthorized;
+  PoolNotActive;
+  GovernanceError: text;
+};
+
+// Service interface
+service : {
+  // Pool Management
+  create_pool: (name: text, description: text, goal: Amount, end_date: opt nat64) -> (variant { Ok: PoolId; Err: FundingError });
+  get_pool: (pool_id: PoolId) -> (opt FundingPool) query;
+  get_teacher_pools: (teacher: TeacherId) -> (vec FundingPool) query;
+  update_pool: (pool_id: PoolId, name: opt text, description: opt text, status: opt PoolStatus) -> (variant { Ok: null; Err: FundingError });
+  
+  // Deposits
+  deposit: (pool_id: PoolId, amount: Amount, message: opt text, is_anonymous: bool) -> (variant { Ok: Deposit; Err: FundingError });
+  get_deposits: (pool_id: PoolId) -> (vec Deposit) query;
+  get_deposit: (deposit_id: text) -> (opt Deposit) query;
+  
+  // Reserves (hold funds for proposals)
+  create_reserve: (pool_id: PoolId, amount: Amount, description: text, duration_hours: nat) -> (variant { Ok: Reserve; Err: FundingError });
+  release_reserve: (reserve_id: text) -> (variant { Ok: null; Err: FundingError });
+  get_reserves: (pool_id: PoolId) -> (vec Reserve) query;
+  
+  // Payouts
+  execute_payout: (pool_id: PoolId, recipient: text, amount: Amount, description: text, proposal_id: text) -> (variant { Ok: Payout; Err: FundingError });
+  get_payouts: (pool_id: PoolId) -> (vec Payout) query;
+  
+  // Snapshots for governance
+  take_snapshot: (pool_id: PoolId) -> (vec record { donor: principal; amount: Amount; voting_power: nat });
+  
+  // Stats
+  get_pool_stats: (pool_id: PoolId) -> (record {
+    total_deposits: nat;
+    total_donors: nat;
+    average_donation: Amount;
+    reserves_total: Amount;
+    payouts_total: Amount;
+    available_balance: Amount;
+  }) query;
+}

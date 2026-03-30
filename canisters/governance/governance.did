@@ -1,0 +1,98 @@
+// Governance Canister - Simple proposals and voting
+// Phase 2 only
+
+type ProposalId = text;
+type PoolId = text;
+type Principal = principal;
+
+// Proposal types
+type Proposal = record {
+  id: ProposalId;
+  pool_id: PoolId;
+  title: text;
+  description: text;
+  proposer: Principal;
+  amount: nat; // ckUSDC amount requested
+  recipient: text;
+  status: ProposalStatus;
+  votes_for: nat;
+  votes_against: nat;
+  total_voting_power: nat;
+  created_at: nat64;
+  start_time: nat64;
+  end_time: nat64;
+  executed_at: opt nat64;
+  receipt_token_id: opt text;
+};
+
+type ProposalStatus = variant {
+  Pending;
+  Active;
+  Passed;
+  Rejected;
+  Executed;
+  Cancelled;
+};
+
+type Vote = record {
+  proposal_id: ProposalId;
+  voter: Principal;
+  vote: VoteType;
+  voting_power: nat;
+  timestamp: nat64;
+};
+
+type VoteType = variant {
+  For;
+  Against;
+};
+
+type CreateProposalRequest = record {
+  pool_id: PoolId;
+  title: text;
+  description: text;
+  amount: nat;
+  recipient: text;
+  voting_period_hours: nat; // Default: 72 hours
+};
+
+// Errors
+type GovernanceError = variant {
+  ProposalNotFound;
+  InvalidProposal;
+  VotingClosed;
+  AlreadyVoted;
+  InsufficientVotingPower;
+  ProposalNotPassed;
+  ExecutionFailed: text;
+  Unauthorized;
+};
+
+// Service interface
+service : {
+  // Proposal management
+  create_proposal: (req: CreateProposalRequest) -> (variant { Ok: Proposal; Err: GovernanceError });
+  get_proposal: (id: ProposalId) -> (opt Proposal) query;
+  get_pool_proposals: (pool_id: PoolId) -> (vec Proposal) query;
+  get_active_proposals: () -> (vec Proposal) query;
+  cancel_proposal: (id: ProposalId) -> (variant { Ok: null; Err: GovernanceError });
+  
+  // Voting
+  vote: (proposal_id: ProposalId, vote: VoteType) -> (variant { Ok: Vote; Err: GovernanceError });
+  get_votes: (proposal_id: ProposalId) -> (vec Vote) query;
+  has_voted: (proposal_id: ProposalId, voter: Principal) -> (bool) query;
+  get_voting_power: (pool_id: PoolId, voter: Principal) -> (nat) query;
+  
+  // Execution
+  execute_proposal: (id: ProposalId) -> (variant { Ok: null; Err: GovernanceError });
+  
+  // Stats
+  get_governance_stats: (pool_id: PoolId) -> (record {
+    total_proposals: nat;
+    active_proposals: nat;
+    passed_proposals: nat;
+    rejected_proposals: nat;
+    total_votes_cast: nat;
+    average_participation: nat; // percentage
+  }) query;
+}
