@@ -13,6 +13,7 @@ const navigation = [
   { name: 'Classes', href: '/classes', icon: Icons.BookOpen },
   { name: 'Schedule', href: '/schedule', icon: Icons.Calendar },
   { name: 'Analytics', href: '/analytics', icon: Icons.Chart },
+  { name: 'DAO', href: '/dao', icon: Icons.Shield },
   { name: 'Offline', href: '/offline', icon: Icons.Wifi },
   { name: 'Settings', href: '/settings', icon: Icons.Settings },
 ];
