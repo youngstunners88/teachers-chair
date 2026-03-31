@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Icons } from '../../../components/Icons';
+import { Icons } from '../../components/Icons';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: Icons.Dashboard },
@@ -13,6 +13,7 @@ const navigation = [
   { name: 'Classes', href: '/classes', icon: Icons.BookOpen },
   { name: 'Schedule', href: '/schedule', icon: Icons.Calendar },
   { name: 'Analytics', href: '/analytics', icon: Icons.Chart },
+  { name: 'Offline', href: '/offline', icon: Icons.Wifi },
   { name: 'Settings', href: '/settings', icon: Icons.Settings },
 ];
 
