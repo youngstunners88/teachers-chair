@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@kapso/cli": "^0.9.0",
     "idb": "^8.0.3",
     "next": "^15.5.14",
     "react": "^19.2.4",

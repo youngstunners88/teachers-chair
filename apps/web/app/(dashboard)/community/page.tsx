@@ -85,6 +85,28 @@ export default function CommunityPage() {
         ))}
       </div>
 
+      {/* WhatsApp Link */}
+      <div style={{ marginBottom: 24 }}>
+        <a 
+          href="/community/whatsapp" 
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '12px 20px',
+            background: '#25D366',
+            color: 'white',
+            borderRadius: 8,
+            textDecoration: 'none',
+            fontWeight: 600,
+            fontSize: '0.875rem'
+          }}
+        >
+          <Icons.Phone />
+          WhatsApp Messaging
+        </a>
+      </div>
+
       {/* Feed Tab */}
       {activeTab === 'feed' && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24 }}>
