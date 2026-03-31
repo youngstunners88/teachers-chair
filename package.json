@@ -14,7 +14,7 @@
     "db:seed": "node scripts/seed-demo.js",
     "canister:deploy": "dfx deploy",
     "canister:local": "dfx start --clean && dfx deploy",
-    "postinstall": "pnpm db:generate"
+    "postinstall": "echo 'Skipping db:generate'"
   },
   "devDependencies": {
     "@types/node": "25.5.0",

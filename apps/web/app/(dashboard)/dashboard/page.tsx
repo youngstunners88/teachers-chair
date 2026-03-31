@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Icons } from '@/components/Icons';
+import { Icons } from '../../../components/Icons';
 
 const stats = [
   { value: '3', label: 'Upcoming Classes', trend: '+1', color: 'var(--gold)' },
