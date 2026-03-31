@@ -1,97 +1,204 @@
 'use client';
 
 import Link from 'next/link';
+import { Icons } from '@/components/Icons';
 
-const stats = {
-  upcomingClasses: 3,
-  totalStudents: 127,
-  contentItems: 24,
-  liveMinutes: 342,
-};
+const stats = [
+  { value: '3', label: 'Upcoming Classes', trend: '+1', color: 'var(--gold)' },
+  { value: '127', label: 'Total Students', trend: '+12', color: 'var(--sage)' },
+  { value: '24', label: 'Resources', trend: '+5', color: 'var(--terracotta)' },
+  { value: '342', label: 'Live Minutes', trend: '+48', color: 'var(--gold-dark)' },
+];
 
 const quickActions = [
-  { name: 'Start Live Class', icon: '🔴', href: '/live', color: 'from-[#D9A441] to-[#E85D5D]' },
-  { name: 'Import from Twinkl', icon: '📚', href: '/content', color: 'from-[#7A9E7A] to-[#5B8A8A]' },
-  { name: 'Pin to Pinterest', icon: '📌', href: '/content', color: 'from-[#D97A5B] to-[#D9A441]' },
-  { name: 'Create Lesson', icon: '✏️', href: '/content', color: 'from-[#5B8A8A] to-[#7A9E7A]' },
+  { name: 'Start Live Class', icon: Icons.Live, href: '/live', color: 'var(--live)', bg: 'rgba(231, 76, 60, 0.1)' },
+  { name: 'Import Resources', icon: Icons.Book, href: '/content', color: 'var(--sage)', bg: 'rgba(139, 168, 136, 0.15)' },
+  { name: 'Share Content', icon: Icons.Share, href: '/content', color: 'var(--terracotta)', bg: 'rgba(199, 120, 94, 0.15)' },
+  { name: 'New Lesson', icon: Icons.FileText, href: '/content', color: 'var(--gold)', bg: 'rgba(212, 168, 83, 0.15)' },
+];
+
+const recentActivity = [
+  { action: 'Live class completed', subject: 'Mathematics Grade 5', time: '2 hours ago', icon: Icons.Video },
+  { action: 'Resource imported', subject: 'Fractions Worksheet from Twinkl', time: '5 hours ago', icon: Icons.Download },
+  { action: 'Content shared', subject: 'Geometry Basics to Pinterest', time: 'Yesterday', icon: Icons.Share },
+  { action: 'New student joined', subject: 'Science Grade 6', time: 'Yesterday', icon: Icons.User },
 ];
 
 export default function DashboardPage() {
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-      {/* Welcome */}
-      <div className="mb-8 bg-gradient-to-r from-[var(--primary-light)] to-[rgba(91,138,138,0.1)] rounded-2xl p-6">
-        <h2 className="text-2xl font-bold text-[var(--foreground)] mb-2">
-          Welcome back, Sarah! 👋
+    <div className="p-6 lg:p-8" style={{ maxWidth: 1400, margin: '0 auto' }}>
+      {/* Welcome Section */}
+      <div className="animate-fade-in" style={{
+        padding: '32px',
+        background: 'linear-gradient(135deg, rgba(212, 168, 83, 0.12) 0%, rgba(139, 168, 136, 0.08) 100%)',
+        borderRadius: 'var(--radius-xl)',
+        marginBottom: 32,
+        border: '1px solid rgba(212, 168, 83, 0.15)'
+      }}>
+        <h2 style={{ 
+          fontSize: '1.875rem', 
+          marginBottom: 8,
+          color: 'var(--text-primary)'
+        }}>
+          Welcome back, Sarah
         </h2>
-        <p className="text-[var(--foreground-muted)] mb-4">
-          You have {stats.upcomingClasses} classes today. Ready to make an impact?
+        <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
+          You have 3 classes today. Ready to make an impact?
         </p>
-        <Link href="/live" className="btn-golive inline-flex items-center gap-2">
-          <span>🔴</span> Go Live Now
+        <Link href="/live" className="btn-golive">
+          Start Live Class
         </Link>
       </div>
 
-      {/* Quick Actions */}
-      <div className="mb-8">
-        <h3 className="text-lg font-semibold text-[var(--foreground)] mb-4">Quick Actions</h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickActions.map((action) => (
-            <Link
-              key={action.name}
-              href={action.href}
-              className="card card-interactive p-4 text-center"
-            >
-              <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${action.color} flex items-center justify-center text-2xl text-white`}>
-                {action.icon}
+      {/* Stats Grid */}
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+        gap: 20,
+        marginBottom: 32 
+      }}>
+        {stats.map((stat, i) => (
+          <div 
+            key={i} 
+            className="glass-card"
+            style={{ padding: 24 }}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+              <div>
+                <p style={{ 
+                  fontFamily: 'Playfair Display, serif',
+                  fontSize: '2.5rem', 
+                  fontWeight: 700,
+                  color: 'var(--text-primary)',
+                  lineHeight: 1
+                }}>
+                  {stat.value}
+                </p>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: 8 }}>
+                  {stat.label}
+                </p>
               </div>
-              <h4 className="font-medium text-[var(--foreground)] text-sm">{action.name}</h4>
-            </Link>
-          ))}
-        </div>
+              <span style={{
+                padding: '4px 10px',
+                background: 'rgba(107, 155, 107, 0.12)',
+                color: 'var(--success)',
+                borderRadius: 20,
+                fontSize: '0.75rem',
+                fontWeight: 600
+              }}>
+                {stat.trend}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="card">
-          <p className="text-3xl font-bold text-[var(--foreground)]">{stats.upcomingClasses}</p>
-          <p className="text-sm text-[var(--foreground-muted)]">Upcoming Classes</p>
-        </div>
-        <div className="card">
-          <p className="text-3xl font-bold text-[var(--foreground)]">{stats.totalStudents}</p>
-          <p className="text-sm text-[var(--foreground-muted)]">Students</p>
-        </div>
-        <div className="card">
-          <p className="text-3xl font-bold text-[var(--foreground)]">{stats.contentItems}</p>
-          <p className="text-sm text-[var(--foreground-muted)]">Content Items</p>
-        </div>
-        <div className="card">
-          <p className="text-3xl font-bold text-[var(--foreground)]">{stats.liveMinutes}</p>
-          <p className="text-sm text-[var(--foreground-muted)]">Live Minutes</p>
+      {/* Quick Actions */}
+      <div style={{ marginBottom: 32 }}>
+        <h3 style={{ 
+          fontSize: '1.25rem', 
+          marginBottom: 20,
+          color: 'var(--text-primary)'
+        }}>
+          Quick Actions
+        </h3>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', 
+          gap: 16 
+        }}>
+          {quickActions.map((action, i) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={i}
+                href={action.href}
+                className="glass-card"
+                style={{ 
+                  padding: 24, 
+                  textDecoration: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start'
+                }}
+              >
+                <div style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
+                  background: action.bg,
+                  color: action.color,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 16
+                }}>
+                  <Icon />
+                </div>
+                <span style={{
+                  fontWeight: 600,
+                  color: 'var(--text-primary)'
+                }}>
+                  {action.name}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 
       {/* Recent Activity */}
-      <div className="card">
-        <h3 className="text-lg font-semibold text-[var(--foreground)] mb-4">Recent Activity</h3>
-        <div className="space-y-3">
-          {[
-            { action: 'Completed live class', subject: 'Mathematics Grade 5', time: '2 hours ago', icon: '🎥' },
-            { action: 'Imported resource', subject: 'Fractions Worksheet from Twinkl', time: '5 hours ago', icon: '📚' },
-            { action: 'Pinned lesson', subject: 'Geometry Basics to Pinterest', time: 'Yesterday', icon: '📌' },
-            { action: 'New student joined', subject: 'Science Grade 6', time: 'Yesterday', icon: '👤' },
-          ].map((item, i) => (
-            <div key={i} className="flex items-center justify-between p-3 bg-[var(--background-secondary)] rounded-lg">
-              <div className="flex items-center gap-3">
-                <span className="text-xl">{item.icon}</span>
-                <div>
-                  <p className="font-medium text-[var(--foreground)]">{item.action}</p>
-                  <p className="text-sm text-[var(--foreground-muted)]">{item.subject}</p>
+      <div className="glass-card" style={{ padding: 28 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)' }}>
+            Recent Activity
+          </h3>
+          <button className="btn-ghost">
+            View All
+            <Icons.ArrowRight />
+          </button>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {recentActivity.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <div 
+                key={i}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 16,
+                  padding: 16,
+                  background: 'var(--cream-dark)',
+                  borderRadius: 12
+                }}
+              >
+                <div style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 10,
+                  background: 'var(--warm-white)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)'
+                }}>
+                  <Icon />
                 </div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>
+                    {item.action}
+                  </p>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                    {item.subject}
+                  </p>
+                </div>
+                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  {item.time}
+                </span>
               </div>
-              <span className="text-sm text-[var(--foreground-muted)]">{item.time}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

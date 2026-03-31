@@ -1,12 +1,37 @@
 'use client';
 
 import { useState } from 'react';
+import { Icons } from '@/components/Icons';
 
 const plugins = [
-  { id: 'twinkl', name: 'Twinkl', icon: '📚', color: '#E85D5D', description: 'Worksheets & activities' },
-  { id: 'pinterest', name: 'Pinterest', icon: '📌', color: '#D9A441', description: 'Pin lessons & resources' },
-  { id: 'canva', name: 'Canva', icon: '🎨', color: '#5B8A8A', description: 'Create visual content' },
-  { id: 'skool', name: 'Skool', icon: '🎓', color: '#7A9E7A', description: 'Community management' },
+  { 
+    id: 'twinkl', 
+    name: 'Twinkl', 
+    description: 'Worksheets & activities',
+    color: 'var(--terracotta)',
+    bg: 'rgba(199, 120, 94, 0.12)'
+  },
+  { 
+    id: 'pinterest', 
+    name: 'Pinterest', 
+    description: 'Pin lessons & resources',
+    color: 'var(--live)',
+    bg: 'rgba(231, 76, 60, 0.12)'
+  },
+  { 
+    id: 'canva', 
+    name: 'Canva', 
+    description: 'Create visual content',
+    color: 'var(--sage)',
+    bg: 'rgba(139, 168, 136, 0.15)'
+  },
+  { 
+    id: 'skool', 
+    name: 'Skool', 
+    description: 'Community management',
+    color: 'var(--gold)',
+    bg: 'rgba(212, 168, 83, 0.15)'
+  },
 ];
 
 const mockResources = [
@@ -14,7 +39,6 @@ const mockResources = [
   { id: 2, title: 'Weather Cycle Diagram', subject: 'Science', age: '9-12', type: 'poster' },
   { id: 3, title: 'Reading Comprehension Cards', subject: 'English', age: '7-9', type: 'activity' },
   { id: 4, title: 'Fraction Wall Printable', subject: 'Mathematics', age: '8-11', type: 'worksheet' },
-  { id: 5, title: 'Solar System Model', subject: 'Science', age: '10-13', type: 'project' },
 ];
 
 export default function ContentStudioPage() {
@@ -27,7 +51,6 @@ export default function ContentStudioPage() {
   const [pinSuccess, setPinSuccess] = useState(false);
 
   const handleSearch = () => {
-    // Simulate search
     const filtered = mockResources.filter(r => 
       r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.subject.toLowerCase().includes(searchQuery.toLowerCase())
@@ -41,7 +64,6 @@ export default function ContentStudioPage() {
   };
 
   const handlePinToPinterest = () => {
-    // Simulate API call
     setTimeout(() => {
       setPinSuccess(true);
       setTimeout(() => {
@@ -53,36 +75,58 @@ export default function ContentStudioPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-6 lg:p-8" style={{ maxWidth: 1200, margin: '0 auto' }}>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[var(--foreground)] mb-2">
-          Content Studio
-        </h1>
-        <p className="text-[var(--foreground-muted)]">
+      <div style={{ marginBottom: 32 }}>
+        <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>Content Studio</h1>
+        <p style={{ color: 'var(--text-muted)' }}>
           Import, create, and manage your teaching resources
         </p>
       </div>
 
       {/* Plugin Grid */}
       {!activePlugin && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', 
+          gap: 20,
+          marginBottom: 40
+        }}>
           {plugins.map((plugin) => (
             <button
               key={plugin.id}
               onClick={() => setActivePlugin(plugin.id)}
-              className="card p-6 text-left hover:shadow-lg transition-all hover:-translate-y-1 group"
+              className="glass-card"
+              style={{ 
+                padding: 28, 
+                textAlign: 'left',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column'
+              }}
             >
-              <div 
-                className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl mb-4 transition-transform group-hover:scale-110"
-                style={{ backgroundColor: `${plugin.color}20` }}
-              >
-                {plugin.icon}
+              <div style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                background: plugin.bg,
+                color: plugin.color,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: 16
+              }}>
+                <Icons.Book />
               </div>
-              <h3 className="text-lg font-semibold text-[var(--foreground)] mb-1">
+              <h3 style={{ 
+                fontSize: '1.25rem', 
+                marginBottom: 4,
+                color: 'var(--text-primary)'
+              }}>
                 {plugin.name}
               </h3>
-              <p className="text-sm text-[var(--foreground-muted)]">
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 {plugin.description}
               </p>
             </button>
@@ -92,62 +136,91 @@ export default function ContentStudioPage() {
 
       {/* Twinkl Plugin */}
       {activePlugin === 'twinkl' && (
-        <div className="max-w-4xl">
+        <div style={{ maxWidth: 800 }}>
           <button
             onClick={() => setActivePlugin(null)}
-            className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] mb-4 flex items-center gap-2"
+            className="btn-ghost"
+            style={{ marginBottom: 20 }}
           >
-            ← Back to plugins
+            <Icons.ArrowLeft />
+            Back to plugins
           </button>
           
-          <div className="card mb-6">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-[#E85D5D]/20 flex items-center justify-center text-2xl">
-                📚
+          <div className="glass-card" style={{ padding: 32 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+              <div style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                background: 'rgba(199, 120, 94, 0.12)',
+                color: 'var(--terracotta)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Icons.Book />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-[var(--foreground)]">Twinkl</h2>
-                <p className="text-sm text-[var(--foreground-muted)]">Search and import teaching resources</p>
+                <h2 style={{ fontSize: '1.5rem', color: 'var(--text-primary)' }}>Twinkl</h2>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Search and import teaching resources</p>
               </div>
             </div>
 
-            <div className="flex gap-2 mb-6">
+            <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search resources (e.g., 'math worksheets grade 5')..."
-                className="input flex-1"
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder="Search resources (e.g., math worksheets grade 5)..."
+                className="input"
               />
               <button onClick={handleSearch} className="btn-primary">
-                🔍 Search
+                <Icons.Search />
+                Search
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {searchResults.map((resource) => (
-                <div key={resource.id} className="flex items-center justify-between p-4 bg-[var(--background-secondary)] rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-[#E85D5D]/10 flex items-center justify-center text-xl">
-                      {resource.type === 'worksheet' ? '📝' : resource.type === 'poster' ? '🖼️' : '🎯'}
+                <div 
+                  key={resource.id} 
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: 16,
+                    background: 'var(--cream-dark)',
+                    borderRadius: 12
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <div style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 10,
+                      background: 'var(--warm-white)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--terracotta)'
+                    }}>
+                      <Icons.FileText />
                     </div>
                     <div>
-                      <h4 className="font-medium text-[var(--foreground)]">{resource.title}</h4>
-                      <p className="text-sm text-[var(--foreground-muted)]">
+                      <h4 style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{resource.title}</h4>
+                      <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                         {resource.subject} • Ages {resource.age}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => handleImport(resource.id)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                      imported.includes(resource.id)
-                        ? 'bg-[#7A9E7A] text-white'
-                        : 'btn-secondary'
-                    }`}
+                    className={imported.includes(resource.id) ? 'btn-primary' : 'btn-secondary'}
+                    style={{ 
+                      background: imported.includes(resource.id) ? 'var(--success)' : undefined 
+                    }}
                   >
-                    {imported.includes(resource.id) ? '✓ Imported' : 'Import'}
+                    {imported.includes(resource.id) ? <><Icons.Check /> Imported</> : 'Import'}
                   </button>
                 </div>
               ))}
@@ -158,37 +231,64 @@ export default function ContentStudioPage() {
 
       {/* Pinterest Plugin */}
       {activePlugin === 'pinterest' && (
-        <div className="max-w-2xl">
+        <div style={{ maxWidth: 600 }}>
           <button
             onClick={() => setActivePlugin(null)}
-            className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] mb-4 flex items-center gap-2"
+            className="btn-ghost"
+            style={{ marginBottom: 20 }}
           >
-            ← Back to plugins
+            <Icons.ArrowLeft />
+            Back to plugins
           </button>
           
-          <div className="card">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-[#D9A441]/20 flex items-center justify-center text-2xl">
-                📌
+          <div className="glass-card" style={{ padding: 32 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+              <div style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                background: 'rgba(231, 76, 60, 0.12)',
+                color: 'var(--live)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Icons.Bookmark />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-[var(--foreground)]">Pinterest</h2>
-                <p className="text-sm text-[var(--foreground-muted)]">Pin lessons and resources to your boards</p>
+                <h2 style={{ fontSize: '1.5rem', color: 'var(--text-primary)' }}>Pinterest</h2>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Pin lessons and resources</p>
               </div>
             </div>
 
             {pinSuccess ? (
-              <div className="text-center py-12">
-                <div className="w-20 h-20 rounded-full bg-[#7A9E7A] flex items-center justify-center text-white text-3xl mx-auto mb-4">
-                  ✓
+              <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                <div style={{
+                  width: 80,
+                  height: 80,
+                  borderRadius: '50%',
+                  background: 'var(--success)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  margin: '0 auto 20px'
+                }}>
+                  <Icons.Check />
                 </div>
-                <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">Pinned Successfully!</h3>
-                <p className="text-[var(--foreground-muted)]">Your lesson has been pinned to Pinterest</p>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: 8 }}>Pinned Successfully!</h3>
+                <p style={{ color: 'var(--text-muted)' }}>Your lesson has been pinned to Pinterest</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div>
-                  <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                  <label style={{ 
+                    display: 'block', 
+                    fontSize: '0.875rem', 
+                    fontWeight: 600,
+                    marginBottom: 8,
+                    color: 'var(--text-primary)'
+                  }}>
                     Pin Title
                   </label>
                   <input
@@ -201,7 +301,13 @@ export default function ContentStudioPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                  <label style={{ 
+                    display: 'block', 
+                    fontSize: '0.875rem', 
+                    fontWeight: 600,
+                    marginBottom: 8,
+                    color: 'var(--text-primary)'
+                  }}>
                     Description
                   </label>
                   <textarea
@@ -209,26 +315,44 @@ export default function ContentStudioPage() {
                     onChange={(e) => setPinDescription(e.target.value)}
                     placeholder="Describe your lesson plan or resource..."
                     rows={4}
-                    className="input resize-none"
+                    className="input"
+                    style={{ resize: 'none' }}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                  <label style={{ 
+                    display: 'block', 
+                    fontSize: '0.875rem', 
+                    fontWeight: 600,
+                    marginBottom: 8,
+                    color: 'var(--text-primary)'
+                  }}>
                     Image
                   </label>
-                  <div className="border-2 border-dashed border-[var(--border)] rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors cursor-pointer">
-                    <div className="text-4xl mb-2">🖼️</div>
-                    <p className="text-[var(--foreground-muted)]">Upload an image or paste a link</p>
+                  <div style={{
+                    border: '2px dashed rgba(31, 26, 20, 0.15)',
+                    borderRadius: 12,
+                    padding: 40,
+                    textAlign: 'center',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}>
+                    <div style={{ color: 'var(--text-muted)', marginBottom: 8 }}>
+                      <Icons.Upload />
+                    </div>
+                    <p style={{ color: 'var(--text-muted)' }}>Upload an image or paste a link</p>
                   </div>
                 </div>
 
                 <button
                   onClick={handlePinToPinterest}
                   disabled={!pinTitle || !pinDescription}
-                  className="btn-primary w-full py-3"
+                  className="btn-primary"
+                  style={{ width: '100%', padding: 16 }}
                 >
-                  📌 Pin to Pinterest
+                  <Icons.Bookmark />
+                  Pin to Pinterest
                 </button>
               </div>
             )}
@@ -238,25 +362,37 @@ export default function ContentStudioPage() {
 
       {/* Canva Plugin */}
       {activePlugin === 'canva' && (
-        <div className="max-w-2xl">
+        <div style={{ maxWidth: 600 }}>
           <button
             onClick={() => setActivePlugin(null)}
-            className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] mb-4 flex items-center gap-2"
+            className="btn-ghost"
+            style={{ marginBottom: 20 }}
           >
-            ← Back to plugins
+            <Icons.ArrowLeft />
+            Back to plugins
           </button>
           
-          <div className="card text-center py-12">
-            <div className="w-20 h-20 rounded-full bg-[#5B8A8A]/20 flex items-center justify-center text-4xl mx-auto mb-4">
-              🎨
+          <div className="glass-card" style={{ padding: 48, textAlign: 'center' }}>
+            <div style={{
+              width: 80,
+              height: 80,
+              borderRadius: 20,
+              background: 'rgba(139, 168, 136, 0.15)',
+              color: 'var(--sage)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px'
+            }}>
+              <Icons.Image />
             </div>
-            <h2 className="text-2xl font-bold text-[var(--foreground)] mb-2">Canva Integration</h2>
-            <p className="text-[var(--foreground-muted)] mb-6 max-w-md mx-auto">
-              Create beautiful visual content for your lessons directly in Canva. 
-              Import your designs automatically.
+            <h2 style={{ fontSize: '1.75rem', marginBottom: 12 }}>Canva Integration</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>
+              Create beautiful visual content for your lessons directly in Canva. Import your designs automatically.
             </p>
             <button className="btn-primary">
-              🚀 Launch Canva
+              <Icons.ExternalLink />
+              Launch Canva
             </button>
           </div>
         </div>
@@ -264,25 +400,37 @@ export default function ContentStudioPage() {
 
       {/* Skool Plugin */}
       {activePlugin === 'skool' && (
-        <div className="max-w-2xl">
+        <div style={{ maxWidth: 600 }}>
           <button
             onClick={() => setActivePlugin(null)}
-            className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] mb-4 flex items-center gap-2"
+            className="btn-ghost"
+            style={{ marginBottom: 20 }}
           >
-            ← Back to plugins
+            <Icons.ArrowLeft />
+            Back to plugins
           </button>
           
-          <div className="card text-center py-12">
-            <div className="w-20 h-20 rounded-full bg-[#7A9E7A]/20 flex items-center justify-center text-4xl mx-auto mb-4">
-              🎓
+          <div className="glass-card" style={{ padding: 48, textAlign: 'center' }}>
+            <div style={{
+              width: 80,
+              height: 80,
+              borderRadius: 20,
+              background: 'rgba(212, 168, 83, 0.15)',
+              color: 'var(--gold)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px'
+            }}>
+              <Icons.Users />
             </div>
-            <h2 className="text-2xl font-bold text-[var(--foreground)] mb-2">Skool Community</h2>
-            <p className="text-[var(--foreground-muted)] mb-6 max-w-md mx-auto">
-              Sync your lessons with your Skool community. 
-              Manage students and content in one place.
+            <h2 style={{ fontSize: '1.75rem', marginBottom: 12 }}>Skool Community</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>
+              Sync your lessons with your Skool community. Manage students and content in one place.
             </p>
             <button className="btn-primary">
-              🔗 Connect Skool
+              <Icons.Link />
+              Connect Skool
             </button>
           </div>
         </div>
@@ -290,29 +438,44 @@ export default function ContentStudioPage() {
 
       {/* Recent Content */}
       {!activePlugin && (
-        <div className="card">
-          <h3 className="text-lg font-semibold text-[var(--foreground)] mb-4">
+        <div className="glass-card" style={{ padding: 28 }}>
+          <h3 style={{ fontSize: '1.25rem', marginBottom: 20, color: 'var(--text-primary)' }}>
             Recently Imported
           </h3>
-          <div className="space-y-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
-              { title: 'Phonics Flashcards - Set A', source: 'Twinkl', date: '2 hours ago', icon: '📚' },
-              { title: 'Classroom Rules Poster', source: 'Pinterest', date: 'Yesterday', icon: '📌' },
-              { title: 'Weekly Planner Template', source: 'Canva', date: '3 days ago', icon: '🎨' },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center justify-between p-3 bg-[var(--background-secondary)] rounded-lg">
-                <div className="flex items-center gap-3">
-                  <span className="text-xl">{item.icon}</span>
-                  <div>
-                    <p className="font-medium text-[var(--foreground)]">{item.title}</p>
-                    <p className="text-sm text-[var(--foreground-muted)]">{item.source} • {item.date}</p>
+              { title: 'Phonics Flashcards - Set A', source: 'Twinkl', date: '2 hours ago', icon: Icons.Book },
+              { title: 'Classroom Rules Poster', source: 'Pinterest', date: 'Yesterday', icon: Icons.Bookmark },
+              { title: 'Weekly Planner Template', source: 'Canva', date: '3 days ago', icon: Icons.Image },
+            ].map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <div 
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: 16,
+                    background: 'var(--cream-dark)',
+                    borderRadius: 12
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div style={{ color: 'var(--text-secondary)' }}>
+                      <Icon />
+                    </div>
+                    <div>
+                      <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{item.title}</p>
+                      <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{item.source} • {item.date}</p>
+                    </div>
                   </div>
+                  <button className="btn-ghost" style={{ color: 'var(--gold)' }}>
+                    View
+                  </button>
                 </div>
-                <button className="text-[var(--primary)] hover:underline text-sm">
-                  View
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

@@ -1,21 +1,22 @@
 'use client';
 
 import { useState } from 'react';
+import { Icons } from '@/components/Icons';
 
 const settingsTabs = [
-  { id: 'profile', name: 'Profile', icon: '👤' },
-  { id: 'integrations', name: 'Integrations', icon: '🔌' },
-  { id: 'notifications', name: 'Notifications', icon: '🔔' },
-  { id: 'billing', name: 'Billing', icon: '💳' },
+  { id: 'profile', name: 'Profile', icon: Icons.User },
+  { id: 'integrations', name: 'Integrations', icon: Icons.Link },
+  { id: 'notifications', name: 'Notifications', icon: Icons.Bell },
+  { id: 'billing', name: 'Billing', icon: Icons.CreditCard },
 ];
 
 const integrations = [
-  { id: 'classin', name: 'ClassIn', icon: '🎥', status: 'connected', description: 'Live classroom sessions' },
-  { id: 'paricall', name: 'Paricall', icon: '🔒', status: 'disconnected', description: 'Privacy-focused alternative' },
-  { id: 'twinkl', name: 'Twinkl', icon: '📚', status: 'connected', description: 'Educational resources' },
-  { id: 'pinterest', name: 'Pinterest', icon: '📌', status: 'connected', description: 'Pin and share lessons' },
-  { id: 'canva', name: 'Canva', icon: '🎨', status: 'disconnected', description: 'Visual content creation' },
-  { id: 'skool', name: 'Skool', icon: '🎓', status: 'disconnected', description: 'Community management' },
+  { id: 'classin', name: 'ClassIn', status: 'connected', description: 'Live classroom sessions' },
+  { id: 'paricall', name: 'Paricall', status: 'disconnected', description: 'Privacy-focused alternative' },
+  { id: 'twinkl', name: 'Twinkl', status: 'connected', description: 'Educational resources' },
+  { id: 'pinterest', name: 'Pinterest', status: 'connected', description: 'Pin and share lessons' },
+  { id: 'canva', name: 'Canva', status: 'disconnected', description: 'Visual content creation' },
+  { id: 'skool', name: 'Skool', status: 'disconnected', description: 'Community management' },
 ];
 
 export default function SettingsPage() {
@@ -23,64 +24,89 @@ export default function SettingsPage() {
   const [profile, setProfile] = useState({
     name: 'Sarah Johnson',
     email: 'sarah@teachershub.com',
-    bio: 'Primary school teacher passionate about making math fun! 🍎',
+    bio: 'Primary school teacher passionate about making math fun!',
     subjects: ['Mathematics', 'Science'],
     gradeLevels: ['Grade 3', 'Grade 4', 'Grade 5'],
   });
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="p-6 lg:p-8" style={{ maxWidth: 1200, margin: '0 auto' }}>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[var(--foreground)] mb-2">
-          Settings
-        </h1>
-        <p className="text-[var(--foreground-muted)]">
+      <div style={{ marginBottom: 32 }}>
+        <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>Settings</h1>
+        <p style={{ color: 'var(--text-muted)' }}>
           Manage your profile, integrations, and preferences
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 24 }}>
         {/* Sidebar */}
-        <div className="lg:col-span-1">
-          <div className="card p-2">
-            {settingsTabs.map((tab) => (
+        <div className="glass-card" style={{ padding: 12, height: 'fit-content' }}>
+          {settingsTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-[var(--primary-light)] text-[var(--primary-hover)]'
-                    : 'text-[var(--foreground-muted)] hover:bg-[var(--background-secondary)]'
-                }`}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '12px 16px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: activeTab === tab.id ? 'var(--gold-glow)' : 'transparent',
+                  color: activeTab === tab.id ? 'var(--gold-dark)' : 'var(--text-secondary)',
+                  fontWeight: 600,
+                  fontSize: '0.9375rem',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  transition: 'all 0.2s ease'
+                }}
               >
-                <span>{tab.icon}</span>
-                <span className="font-medium">{tab.name}</span>
+                <Icon />
+                {tab.name}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
         {/* Content */}
-        <div className="lg:col-span-3">
+        <div>
           {/* Profile Tab */}
           {activeTab === 'profile' && (
-            <div className="card">
-              <h2 className="text-xl font-semibold text-[var(--foreground)] mb-6">Profile Information</h2>
+            <div className="glass-card" style={{ padding: 32 }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: 24 }}>Profile Information</h2>
               
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-20 h-20 rounded-full bg-[var(--primary)] flex items-center justify-center text-white text-3xl font-bold">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 32 }}>
+                <div style={{
+                  width: 80,
+                  height: 80,
+                  borderRadius: '50%',
+                  background: 'var(--gold)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  fontSize: '1.75rem',
+                  fontWeight: 600
+                }}>
                   SJ
                 </div>
-                <div>
-                  <button className="btn-secondary">Change Photo</button>
-                </div>
+                <button className="btn-secondary">Change Photo</button>
               </div>
 
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                   <div>
-                    <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                    <label style={{ 
+                      display: 'block', 
+                      fontSize: '0.875rem', 
+                      fontWeight: 600,
+                      marginBottom: 8,
+                      color: 'var(--text-primary)'
+                    }}>
                       Full Name
                     </label>
                     <input
@@ -91,7 +117,13 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                    <label style={{ 
+                      display: 'block', 
+                      fontSize: '0.875rem', 
+                      fontWeight: 600,
+                      marginBottom: 8,
+                      color: 'var(--text-primary)'
+                    }}>
                       Email
                     </label>
                     <input
@@ -104,38 +136,66 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                  <label style={{ 
+                    display: 'block', 
+                    fontSize: '0.875rem', 
+                    fontWeight: 600,
+                    marginBottom: 8,
+                    color: 'var(--text-primary)'
+                  }}>
                     Bio
                   </label>
                   <textarea
                     value={profile.bio}
                     onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
                     rows={3}
-                    className="input resize-none"
+                    className="input"
+                    style={{ resize: 'none' }}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+                  <label style={{ 
+                    display: 'block', 
+                    fontSize: '0.875rem', 
+                    fontWeight: 600,
+                    marginBottom: 8,
+                    color: 'var(--text-primary)'
+                  }}>
                     Subjects
                   </label>
-                  <div className="flex flex-wrap gap-2">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {profile.subjects.map((subject) => (
                       <span
                         key={subject}
-                        className="px-3 py-1 bg-[var(--primary-light)] text-[var(--primary)] rounded-full text-sm"
+                        style={{
+                          padding: '6px 14px',
+                          background: 'var(--gold-glow)',
+                          color: 'var(--gold-dark)',
+                          borderRadius: 20,
+                          fontSize: '0.875rem',
+                          fontWeight: 500
+                        }}
                       >
                         {subject}
                       </span>
                     ))}
-                    <button className="px-3 py-1 border border-dashed border-[var(--border)] text-[var(--foreground-muted)] rounded-full text-sm hover:border-[var(--primary)]">
+                    <button style={{
+                      padding: '6px 14px',
+                      border: '1px dashed rgba(31, 26, 20, 0.2)',
+                      color: 'var(--text-muted)',
+                      borderRadius: 20,
+                      fontSize: '0.875rem',
+                      background: 'transparent',
+                      cursor: 'pointer'
+                    }}>
                       + Add
                     </button>
                   </div>
                 </div>
 
-                <div className="pt-4 flex justify-end gap-3">
-                  <button className="btn-outline">Cancel</button>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 16 }}>
+                  <button className="btn-secondary">Cancel</button>
                   <button className="btn-primary">Save Changes</button>
                 </div>
               </div>
@@ -144,32 +204,46 @@ export default function SettingsPage() {
 
           {/* Integrations Tab */}
           {activeTab === 'integrations' && (
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-[var(--foreground)] mb-4">Connected Integrations</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: 8 }}>Connected Integrations</h2>
               {integrations.map((integration) => (
-                <div key={integration.id} className="card flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[var(--background-secondary)] flex items-center justify-center text-2xl">
-                      {integration.icon}
+                <div key={integration.id} className="glass-card" style={{ padding: 20 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <div style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 12,
+                        background: 'var(--cream-dark)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-secondary)'
+                      }}>
+                        <Icons.Link />
+                      </div>
+                      <div>
+                        <h3 style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{integration.name}</h3>
+                        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{integration.description}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-[var(--foreground)]">{integration.name}</h3>
-                      <p className="text-sm text-[var(--foreground-muted)]">{integration.description}</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <span style={{
+                        padding: '4px 12px',
+                        borderRadius: 20,
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        background: integration.status === 'connected' ? 'rgba(107, 155, 107, 0.12)' : 'var(--cream-dark)',
+                        color: integration.status === 'connected' ? 'var(--success)' : 'var(--text-muted)'
+                      }}>
+                        {integration.status === 'connected' ? 'Connected' : 'Disconnected'}
+                      </span>
+                      <button className="btn-secondary" style={{ 
+                        color: integration.status === 'connected' ? 'var(--error)' : undefined 
+                      }}>
+                        {integration.status === 'connected' ? 'Disconnect' : 'Connect'}
+                      </button>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      integration.status === 'connected'
-                        ? 'bg-[#7A9E7A]/15 text-[#7A9E7A]'
-                        : 'bg-[var(--background-secondary)] text-[var(--foreground-muted)]'
-                    }`}>
-                      {integration.status === 'connected' ? '✓ Connected' : 'Disconnected'}
-                    </span>
-                    <button className={`btn-secondary text-sm ${
-                      integration.status === 'connected' ? 'text-[var(--error)]' : ''
-                    }`}>
-                      {integration.status === 'connected' ? 'Disconnect' : 'Connect'}
-                    </button>
                   </div>
                 </div>
               ))}
@@ -178,9 +252,9 @@ export default function SettingsPage() {
 
           {/* Notifications Tab */}
           {activeTab === 'notifications' && (
-            <div className="card">
-              <h2 className="text-xl font-semibold text-[var(--foreground)] mb-6">Notification Preferences</h2>
-              <div className="space-y-4">
+            <div className="glass-card" style={{ padding: 32 }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: 24 }}>Notification Preferences</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {[
                   { id: 'class-reminders', label: 'Class Reminders', description: 'Get notified 30 minutes before your live classes' },
                   { id: 'new-students', label: 'New Student Joins', description: 'When a new student joins your class' },
@@ -188,14 +262,41 @@ export default function SettingsPage() {
                   { id: 'mentor-sessions', label: 'Mentor Session Reminders', description: 'Reminders for upcoming mentor bookings' },
                   { id: 'weekly-digest', label: 'Weekly Digest', description: 'Summary of your weekly activity' },
                 ].map((item) => (
-                  <div key={item.id} className="flex items-center justify-between py-3 border-b border-[var(--border)] last:border-0">
+                  <div 
+                    key={item.id} 
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '16px 0',
+                      borderBottom: '1px solid rgba(31, 26, 20, 0.06)'
+                    }}
+                  >
                     <div>
-                      <h4 className="font-medium text-[var(--foreground)]">{item.label}</h4>
-                      <p className="text-sm text-[var(--foreground-muted)]">{item.description}</p>
+                      <h4 style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>{item.label}</h4>
+                      <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{item.description}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" className="sr-only peer" defaultChecked />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                    <label style={{ position: 'relative', display: 'inline-flex', cursor: 'pointer' }}>
+                      <input type="checkbox" defaultChecked style={{ display: 'none' }} />
+                      <div style={{
+                        width: 44,
+                        height: 24,
+                        background: 'var(--gold)',
+                        borderRadius: 12,
+                        position: 'relative',
+                        transition: 'all 0.2s ease'
+                      }}>
+                        <div style={{
+                          width: 20,
+                          height: 20,
+                          background: 'white',
+                          borderRadius: '50%',
+                          position: 'absolute',
+                          top: 2,
+                          right: 2,
+                          transition: 'all 0.2s ease'
+                        }} />
+                      </div>
                     </label>
                   </div>
                 ))}
@@ -205,47 +306,81 @@ export default function SettingsPage() {
 
           {/* Billing Tab */}
           {activeTab === 'billing' && (
-            <div className="space-y-4">
-              <div className="card bg-gradient-to-r from-[var(--primary)] to-[#5B8A8A] text-white">
-                <h3 className="text-lg font-semibold mb-2">Current Plan</h3>
-                <p className="text-3xl font-bold mb-1">R1,500<span className="text-lg font-normal">/month</span></p>
-                <p className="opacity-90 mb-4">Teacher Pro Plan</p>
-                <button className="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div style={{
+                padding: 28,
+                background: 'linear-gradient(135deg, var(--gold) 0%, var(--sage) 100%)',
+                borderRadius: 'var(--radius-lg)',
+                color: 'white'
+              }}>
+                <h3 style={{ fontSize: '1.125rem', marginBottom: 8 }}>Current Plan</h3>
+                <p style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: 4 }}>
+                  R1,500<span style={{ fontSize: '1rem', fontWeight: 400 }}>/month</span>
+                </p>
+                <p style={{ opacity: 0.9, marginBottom: 16 }}>Teacher Pro Plan</p>
+                <button style={{
+                  padding: '10px 20px',
+                  background: 'rgba(255,255,255,0.2)',
+                  border: 'none',
+                  borderRadius: 8,
+                  color: 'white',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}>
                   Upgrade Plan
                 </button>
               </div>
 
-              <div className="card">
-                <h2 className="text-xl font-semibold text-[var(--foreground)] mb-4">Payment Methods</h2>
-                <div className="flex items-center justify-between p-4 bg-[var(--background-secondary)] rounded-lg mb-4">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">💳</span>
-                    <div>
-                      <p className="font-medium text-[var(--foreground)]">Visa ending in 4242</p>
-                      <p className="text-sm text-[var(--foreground-muted)]">Expires 12/25</p>
-                    </div>
+              <div className="glass-card" style={{ padding: 28 }}>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: 16 }}>Payment Methods</h3>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 16,
+                  padding: 16,
+                  background: 'var(--cream-dark)',
+                  borderRadius: 12,
+                  marginBottom: 16
+                }}>
+                  <Icons.CreditCard />
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Visa ending in 4242</p>
+                    <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Expires 12/25</p>
                   </div>
-                  <span className="text-sm text-[#7A9E7A] font-medium">Default</span>
+                  <span style={{ fontSize: '0.875rem', color: 'var(--success)', fontWeight: 600 }}>Default</span>
                 </div>
-                <button className="btn-outline w-full">+ Add Payment Method</button>
+                <button className="btn-secondary" style={{ width: '100%' }}>
+                  <Icons.Plus />
+                  Add Payment Method
+                </button>
               </div>
 
-              <div className="card">
-                <h2 className="text-xl font-semibold text-[var(--foreground)] mb-4">Billing History</h2>
-                <div className="space-y-3">
+              <div className="glass-card" style={{ padding: 28 }}>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: 16 }}>Billing History</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {[
                     { date: 'Mar 1, 2026', amount: 'R1,500', status: 'Paid' },
                     { date: 'Feb 1, 2026', amount: 'R1,500', status: 'Paid' },
                     { date: 'Jan 1, 2026', amount: 'R1,500', status: 'Paid' },
                   ].map((bill, i) => (
-                    <div key={i} className="flex items-center justify-between py-3 border-b border-[var(--border)] last:border-0">
+                    <div 
+                      key={i}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: 16,
+                        background: 'var(--cream-dark)',
+                        borderRadius: 12
+                      }}
+                    >
                       <div>
-                        <p className="font-medium text-[var(--foreground)]">Teacher Pro Plan</p>
-                        <p className="text-sm text-[var(--foreground-muted)]">{bill.date}</p>
+                        <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Teacher Pro Plan</p>
+                        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{bill.date}</p>
                       </div>
-                      <div className="text-right">
-                        <p className="font-medium text-[var(--foreground)]">{bill.amount}</p>
-                        <p className="text-sm text-[#7A9E7A]">{bill.status}</p>
+                      <div style={{ textAlign: 'right' }}>
+                        <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{bill.amount}</p>
+                        <p style={{ fontSize: '0.875rem', color: 'var(--success)' }}>{bill.status}</p>
                       </div>
                     </div>
                   ))}
