@@ -21,7 +21,7 @@ fi
 
 # Repository configuration
 USERNAME="youngstunners88"
-REPO="teachers-command-center"
+REPO="teachers-chair"
 BRANCH="main"
 
 echo "📁 Repository: $USERNAME/$REPO"
