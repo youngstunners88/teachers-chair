@@ -1,0 +1,65 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Install DFX
+        uses: dfinity/setup-dfx@main
+
+      - name: Configure DFX
+        run: |
+          echo "${{ secrets.DFX_IDENTITY }}" | base64 -d > identity.pem
+          dfx identity import --force github-actions identity.pem
+          dfx identity use github-actions
+          rm identity.pem
+
+      - name: Deploy canisters
+        run: |
+          dfx deploy --network staging
+        env:
+          DFX_NETWORK: staging
+
+      - name: Build frontend
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_DFX_NETWORK: staging
+          NEXT_PUBLIC_AGENT_CANISTER_ID: ${{ secrets.STAGING_AGENT_CANISTER_ID }}
+
+      - name: Deploy frontend
+        run: dfx deploy frontend --network staging
+
+      - name: Notify
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          text: 'Teacher\'s Chair deployed to staging'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: always()

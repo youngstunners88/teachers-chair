@@ -1,5 +1,5 @@
 /**
- * Auth Roles & Permissions - Teacher's Command Center v7
+ * Auth Roles & Permissions - Teacher's Chair v7
  * Supabase RLS helpers
  */
 

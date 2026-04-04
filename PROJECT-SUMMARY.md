@@ -1,4 +1,4 @@
-# 🎓 Teacher's Command Center v7 - Project Summary
+# 🎓 Teacher's Chair v7 - Project Summary
 
 ## ✅ What's Been Built
 

@@ -1,0 +1,63 @@
+{
+  "canisters": {
+    "frontend": {
+      "type": "assets",
+      "source": ["apps/web/dist"]
+    },
+    "agent_orchestrator": {
+      "type": "motoko",
+      "main": "canisters/agent_orchestrator/main.mo",
+      "dependencies": ["memory_store", "caffeine_ai"]
+    },
+    "memory_store": {
+      "type": "motoko",
+      "main": "canisters/memory_store/main.mo"
+    },
+    "governance": {
+      "type": "motoko",
+      "main": "canisters/governance/main.mo"
+    },
+    "teacher_token": {
+      "type": "motoko",
+      "main": "canisters/teacher_token/main.mo"
+    },
+    "governance_receipts": {
+      "type": "motoko",
+      "main": "canisters/governance_receipts/main.mo"
+    },
+    "funding_pool": {
+      "type": "motoko",
+      "main": "canisters/funding_pool/main.mo"
+    },
+    "caffeine_ai": {
+      "type": "motoko",
+      "main": "canisters/caffeine_ai/interface.mo"
+    },
+    "internet_identity": {
+      "type": "custom",
+      "candid": "https://github.com/dfinity/internet-identity/releases/latest/download/internet_identity.did",
+      "wasm": "https://github.com/dfinity/internet-identity/releases/latest/download/internet_identity_dev.wasm.gz",
+      "remote": {
+        "id": {
+          "ic": "rdmx6-jaaaa-aaaaa-aaadq-cai"
+        }
+      }
+    }
+  },
+  "defaults": {
+    "build": {
+      "packtool": "vessel sources"
+    }
+  },
+  "networks": {
+    "local": {
+      "bind": "127.0.0.1:8000",
+      "type": "ephemeral"
+    },
+    "ic": {
+      "providers": ["https://ic0.app"],
+      "type": "persistent"
+    }
+  },
+  "version": 1
+}

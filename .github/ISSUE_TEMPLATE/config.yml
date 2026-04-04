@@ -1,0 +1,13 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Discussions
+    url: https://github.com/yourusername/teachers-chair/discussions
+    about: Ask questions and share ideas
+  
+  - name: 📖 Documentation
+    url: https://docs.teacherschair.io
+    about: Check the docs first
+  
+  - name: 🛡️ Security Issue
+    url: mailto:security@teacherschair.io
+    about: Report security vulnerabilities privately

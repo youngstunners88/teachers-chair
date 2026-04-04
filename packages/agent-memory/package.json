@@ -1,0 +1,22 @@
+{
+  "name": "@teacher-platform/agent-memory",
+  "version": "1.0.0",
+  "description": "Persistent memory system for Hermes and SpaceBot agents",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "idb": "^8.0.3",
+    "uuid": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}

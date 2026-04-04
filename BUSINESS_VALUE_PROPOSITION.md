@@ -1,4 +1,4 @@
-# Teacher's Command Center v7
+# Teacher's Chair v7
 ## Complete Business & Funding Strategy
 
 ---

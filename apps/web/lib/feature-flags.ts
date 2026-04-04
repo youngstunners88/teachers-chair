@@ -1,5 +1,5 @@
 /**
- * Feature Flags - Teacher's Command Center v7
+ * Feature Flags - Teacher's Chair v7
  * Phase 1 (Launch) vs Phase 2 (ICP Funding)
  */
 

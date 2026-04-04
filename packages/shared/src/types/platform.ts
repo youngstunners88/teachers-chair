@@ -1,5 +1,5 @@
 /**
- * Teacher's Command Center v7 - Platform Types
+ * Teacher's Chair v7 - Platform Types
  */
 
 export type UserRole = 'teacher' | 'admin' | 'student' | 'parent';

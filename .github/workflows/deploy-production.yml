@@ -1,0 +1,98 @@
+name: Deploy to Production
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to deploy'
+        required: true
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.version || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Install DFX
+        uses: dfinity/setup-dfx@main
+
+      - name: Configure DFX
+        run: |
+          echo "${{ secrets.DFX_IDENTITY_PROD }}" | base64 -d > identity.pem
+          dfx identity import --force production identity.pem
+          dfx identity use production
+          rm identity.pem
+
+      - name: Verify canisters
+        run: |
+          dfx canister --network ic status agent_orchestrator
+          dfx canister --network ic status memory_store
+
+      - name: Deploy canisters
+        run: |
+          dfx deploy --network ic
+        env:
+          DFX_NETWORK: ic
+
+      - name: Build frontend
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_DFX_NETWORK: ic
+          NEXT_PUBLIC_AGENT_CANISTER_ID: ${{ secrets.PROD_AGENT_CANISTER_ID }}
+
+      - name: Deploy frontend
+        run: dfx deploy frontend --network ic
+
+      - name: Create Sentry release
+        uses: getsentry/action-release@v1
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: teachers-chair
+          SENTRY_PROJECT: web
+        with:
+          version: ${{ github.event.inputs.version || github.ref_name }}
+
+      - name: Notify success
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          channel: '#deployments'
+          text: '🎉 Teacher\'s Chair ${{ github.event.inputs.version || github.ref_name }} deployed to production!'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Notify failure
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          channel: '#alerts'
+          text: '❌ Production deployment failed!'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: failure()

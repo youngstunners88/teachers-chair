@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide - Teacher's Command Center v7
+# 🚀 Deployment Guide - Teacher's Chair v7
 
 ## Phase 1: Launch (Days 1-5)
 

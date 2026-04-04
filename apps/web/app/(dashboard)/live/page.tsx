@@ -220,7 +220,7 @@ export default function GoLivePage() {
                 className="btn-secondary"
                 style={{ whiteSpace: 'nowrap' }}
               >
-                {copied ? <><Icons.Check /> Copied</> : <><Icons.Copy /> Copy'}
+                {copied ? <><Icons.Check /> Copied</> : <><Icons.Copy /> Copy</>}
               </button>
             </div>
           </div>

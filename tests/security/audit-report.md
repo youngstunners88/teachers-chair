@@ -1,7 +1,7 @@
 # Round 1: Security Audit Report
 
 **Date:** 2026-03-31  
-**Scope:** Teacher's Command Center v7  
+**Scope:** Teacher's Chair v7  
 **Status:** ✅ PASSED
 
 ---

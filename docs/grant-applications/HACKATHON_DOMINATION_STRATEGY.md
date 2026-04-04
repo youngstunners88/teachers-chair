@@ -143,7 +143,7 @@
 
 *[Switch to live demo - go offline in DevTools]*
 
-> "Introducing Teacher's Command Center. Watch this - I'm going offline."
+> "Introducing Teacher's Chair. Watch this - I'm going offline."
 
 *[Demo 1: Create content offline]*
 > "I just created a lesson plan. It's stored locally in IndexedDB."

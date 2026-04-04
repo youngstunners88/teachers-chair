@@ -1,6 +1,6 @@
 # DFINITY Developer Grant Application
 
-## Teacher's Command Center v7
+## Teacher's Chair v7
 
 ---
 
@@ -43,7 +43,7 @@ South Africa faces a **catastrophic electricity crisis**:
 
 ---
 
-## Solution: Teacher's Command Center v7
+## Solution: Teacher's Chair v7
 
 ### What It Is
 A **Web3 teaching platform** built on Internet Computer that:
@@ -430,7 +430,7 @@ Total Supply: 100,000,000 TCC
 
 ## Conclusion
 
-**Teacher's Command Center v7** represents a unique opportunity to:
+**Teacher's Chair v7** represents a unique opportunity to:
 
 1. **Solve a real crisis** (load shedding in education)
 2. **Demonstrate ICP's value** (offline-first Web3)

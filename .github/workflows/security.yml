@@ -1,0 +1,72 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 1'  # Weekly on Monday
+
+jobs:
+  dependencies:
+    name: 📦 Dependency Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run audit
+        run: pnpm audit --audit-level moderate
+        continue-on-error: true
+
+  secrets:
+    name: 🔑 Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Secret detection
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --debug --only-verified
+
+  motoko:
+    name: 🏝️ Canister Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install DFX
+        uses: dfinity/setup-dfx@main
+
+      - name: Check for common vulnerabilities
+        run: |
+          # Check for debug prints
+          if grep -r "Debug.print" canisters/; then
+            echo "Warning: Debug.print statements found in production code"
+          fi
+          
+          # Check for assert in public functions
+          if grep -r "public.*assert" canisters/; then
+            echo "Warning: Assert in public function - consider proper error handling"
+          fi
