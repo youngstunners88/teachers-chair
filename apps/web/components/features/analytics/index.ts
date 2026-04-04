@@ -1,7 +1,5 @@
 /**
- * Analytics Components
- * 
- * Export all analytics-related components
+ * Analytics Feature Components
  */
 
 export { AvatarAnalyticsDashboard } from './AvatarAnalyticsDashboard';

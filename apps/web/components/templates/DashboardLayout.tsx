@@ -1,8 +1,6 @@
 'use client';
 
-import { Sidebar } from '@/components/organisms/Sidebar';
-import { Header } from '@/components/organisms/Header';
-import { VoiceCommandButton } from '@/components/organisms/VoiceCommand';
+import { Sidebar, Header, VoiceCommandButton } from '@/components/features/layout';
 import { useUI } from '@/lib/state/store';
 import { cn } from '@/lib/utils/cn';
 

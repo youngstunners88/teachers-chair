@@ -3,23 +3,17 @@
 /**
  * Avatar Chat Page
  * Interactive chat with AI teacher avatar
- * 
- * Features:
- * - Real-time conversation with 3D avatar
- * - Lip-synced responses
- * - Voice input
- * - Multi-language support
  */
 
 import { useEffect, useState } from 'react';
-import { HermesAvatarChat } from '@/components/avatar/HermesAvatarChat';
-import { useAvatar } from '@/lib/avatar/store';
+import { AvatarChat } from '@/components/features/avatar';
+import { useAvatar } from '@/lib/features/avatar/store';
 import { getSession } from '@/lib/agents/hermes-client';
 import { SparklesIcon, ArrowLeftIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 
 export default function AvatarChatPage() {
-  const { avatar, hasAvatar, avatarUrl, avatarName, loadFromICP } = useAvatar();
+  const { currentAvatar, hasAvatar, avatarUrl, avatarName, loadFromICP } = useAvatar();
   const [sessionId, setSessionId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -28,13 +22,11 @@ export default function AvatarChatPage() {
     const init = async () => {
       await loadFromICP();
       
-      // Create or get existing session
       try {
         const session = await getSession('teacher-avatar-demo');
         setSessionId(session.sessionId);
       } catch (error) {
         console.error('Failed to create session:', error);
-        // Generate temporary session for demo
         setSessionId(`demo-${Date.now()}`);
       }
       
@@ -42,7 +34,7 @@ export default function AvatarChatPage() {
     };
 
     init();
-  }, []);
+  }, [loadFromICP]);
 
   if (isLoading) {
     return (
@@ -89,9 +81,6 @@ export default function AvatarChatPage() {
                 Real-time Lip-sync
               </span>
             </div>
-            <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
-              <InformationCircleIcon className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-            </button>
           </div>
         </div>
       </div>
@@ -99,7 +88,7 @@ export default function AvatarChatPage() {
       {/* Chat Area */}
       <div className="flex-1 overflow-hidden p-4 md:p-6">
         {hasAvatar ? (
-          <HermesAvatarChat
+          <AvatarChat
             avatarConfig={{
               url: avatarUrl,
               name: avatarName,
@@ -115,20 +104,18 @@ export default function AvatarChatPage() {
   );
 }
 
-// No Avatar State
 function NoAvatarState() {
   return (
     <div className="h-full flex items-center justify-center">
       <div className="text-center max-w-md p-8">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 flex items-center justify-center">
+        <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
           <SparklesIcon className="w-12 h-12 text-purple-500" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
           No Avatar Created Yet
         </h2>
         <p className="text-slate-500 mb-6">
-          Create your AI teaching assistant first to start chatting. 
-          Your avatar will provide personalized, interactive learning experiences.
+          Create your AI teaching assistant first to start chatting.
         </p>
         <Link
           href="/avatar"

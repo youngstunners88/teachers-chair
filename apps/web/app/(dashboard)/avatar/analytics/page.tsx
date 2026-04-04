@@ -5,7 +5,7 @@
  * Full analytics dashboard for avatar interactions
  */
 
-import { AvatarAnalyticsDashboard } from '@/components/analytics/AvatarAnalyticsDashboard';
+import { AvatarAnalyticsDashboard } from '@/components/features/analytics';
 import { ChartBarIcon } from '@heroicons/react/24/outline';
 
 export default function AvatarAnalyticsPage() {

@@ -3,30 +3,24 @@
 /**
  * Avatar Management Page
  * Teachers can create and customize their AI avatar here
- * 
- * Features:
- * - Avatar creation/customization
- * - Preview avatar
- * - Configure voice and language
- * - Save to ICP
  */
 
 import { useState, useEffect } from 'react';
-import { AvatarCustomizer } from '@/components/avatar/AvatarCustomizer';
-import { useAvatar, AvatarConfig } from '@/lib/avatar/store';
-import { useStore } from '@/lib/state/store';
+import { BasicCustomizer } from '@/components/features/avatar';
+import { useAvatar, type AvatarConfig } from '@/lib/features/avatar/store';
 import { 
   SparklesIcon, 
   UserCircleIcon,
   VideoCameraIcon,
   GlobeAltIcon,
   CheckCircleIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 
 export default function AvatarPage() {
   const { 
-    avatar, 
+    currentAvatar: avatar, 
     hasAvatar, 
     isLoading, 
     isSaving, 
@@ -43,7 +37,7 @@ export default function AvatarPage() {
   // Load avatar on mount
   useEffect(() => {
     loadFromICP();
-  }, []);
+  }, [loadFromICP]);
 
   // Handle save
   const handleSave = async (config: Omit<AvatarConfig, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -97,7 +91,7 @@ export default function AvatarPage() {
 
       {/* Main Content */}
       {isCustomizing ? (
-        <AvatarCustomizer
+        <BasicCustomizer
           currentAvatarUrl={avatar?.url}
           onSave={handleSave}
           onCancel={() => setIsCustomizing(false)}
@@ -147,15 +141,6 @@ export default function AvatarPage() {
                         </p>
                       </div>
                       
-                      <div>
-                        <label className="text-sm text-slate-500">Last Updated</label>
-                        <p className="text-slate-900 dark:text-white">
-                          {avatar?.updatedAt 
-                            ? new Date(avatar.updatedAt).toLocaleDateString() 
-                            : 'Never'}
-                        </p>
-                      </div>
-                      
                       <div className="pt-4 flex gap-3">
                         <button
                           onClick={() => setIsCustomizing(true)}
@@ -164,7 +149,7 @@ export default function AvatarPage() {
                           Edit Avatar
                         </button>
                         <Link
-                          href="/avatar-chat"
+                          href="/avatar/chat"
                           className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-medium transition-colors"
                         >
                           Test Chat
@@ -206,7 +191,7 @@ export default function AvatarPage() {
               <FeatureCard
                 icon={<GlobeAltIcon className="w-6 h-6" />}
                 title="6 Languages"
-                description="Automatic lip-sync in English, Chinese, Vietnamese, Russian, Korean, Thai"
+                description="Automatic lip-sync in EN, ZH, VI, RU, KO, TH"
               />
               <FeatureCard
                 icon={<SparklesIcon className="w-6 h-6" />}
@@ -218,48 +203,39 @@ export default function AvatarPage() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* Tier Info */}
-            <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white">
-              <div className="flex items-center gap-2 mb-3">
-                <SparklesIcon className="w-5 h-5" />
-                <span className="font-semibold">Tier 3 Feature</span>
+            {/* Quick Actions */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+              <h3 className="font-semibold text-slate-900 dark:text-white mb-4">
+                Quick Actions
+              </h3>
+              <div className="space-y-2">
+                <Link
+                  href="/avatar/chat"
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <VideoCameraIcon className="w-5 h-5 text-slate-400" />
+                  <span className="text-sm text-slate-700 dark:text-slate-300">Test Chat</span>
+                </Link>
+                <Link
+                  href="/avatar/analytics"
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <ChartBarIcon className="w-5 h-5 text-slate-400" />
+                  <span className="text-sm text-slate-700 dark:text-slate-300">View Analytics</span>
+                </Link>
               </div>
-              <p className="text-white/80 text-sm mb-4">
-                AI Avatar is available on the Pro and Enterprise plans. 
-                Upgrade to unlock this feature.
-              </p>
-              <button className="w-full py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
-                Upgrade Plan
-              </button>
             </div>
 
-            {/* Quick Stats */}
+            {/* Stats */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
               <h3 className="font-semibold text-slate-900 dark:text-white mb-4">
                 Avatar Stats
               </h3>
               <div className="space-y-4">
                 <StatRow label="Status" value={hasAvatar ? 'Active' : 'Not Created'} />
-                <StatRow label="Interactions" value="0" />
                 <StatRow label="Languages" value="6" />
                 <StatRow label="Cost/Minute" value="$0.00" />
               </div>
-            </div>
-
-            {/* Help */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-6">
-              <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                Need Help?
-              </h3>
-              <p className="text-sm text-blue-700 dark:text-blue-300 mb-4">
-                Learn how to create the perfect avatar for your teaching style.
-              </p>
-              <a 
-                href="#" 
-                className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
-              >
-                View Documentation →
-              </a>
             </div>
           </div>
         </div>
@@ -268,16 +244,7 @@ export default function AvatarPage() {
   );
 }
 
-// Feature Card Component
-function FeatureCard({ 
-  icon, 
-  title, 
-  description 
-}: { 
-  icon: React.ReactNode; 
-  title: string; 
-  description: string;
-}) {
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
       <div className="w-12 h-12 bg-primary-50 dark:bg-primary-900/20 rounded-xl flex items-center justify-center text-primary-500 mb-4">
@@ -289,7 +256,6 @@ function FeatureCard({
   );
 }
 
-// Stat Row Component
 function StatRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between">
