@@ -1,38 +1,100 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { AgentCanister, AgentError } from '@/lib/icp/agent-client';
 
+/**
+ * GET /api/agents/hermes/session
+ * Get or create a session for the authenticated user
+ */
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const teacherId = searchParams.get('teacherId') || 'anonymous';
+    const teacherId = searchParams.get('teacherId');
 
-    return NextResponse.json({
-      success: true,
-      teacherId,
-      sessionId: `hermes-${teacherId}-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    });
+    if (!teacherId) {
+      return NextResponse.json(
+        { error: 'Teacher ID is required' },
+        { status: 400 }
+      );
+    }
+
+    // Get or create session from canister
+    try {
+      const canister = await AgentCanister.create();
+      const sessionId = await canister.getOrCreateSession('hermes');
+
+      return NextResponse.json({
+        sessionId,
+        agentId: 'hermes',
+        teacherId,
+        createdAt: Date.now(),
+      });
+    } catch (error) {
+      if (error instanceof AgentError) {
+        switch (error.code) {
+          case 'Unauthorized':
+            return NextResponse.json(
+              { error: 'Authentication required' },
+              { status: 401 }
+            );
+          default:
+            return NextResponse.json(
+              { error: error.message },
+              { status: 500 }
+            );
+        }
+      }
+      throw error;
+    }
   } catch (error) {
+    console.error('Session API Error:', error);
+    
     return NextResponse.json(
-      { error: 'Failed to get session' },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }
 }
 
+/**
+ * POST /api/agents/hermes/session
+ * Create a new session explicitly
+ */
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const teacherId = body.teacherId || 'anonymous';
+    const { teacherId, context } = await req.json();
 
-    return NextResponse.json({
-      success: true,
-      teacherId,
-      sessionId: `hermes-${teacherId}-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    });
+    if (!teacherId) {
+      return NextResponse.json(
+        { error: 'Teacher ID is required' },
+        { status: 400 }
+      );
+    }
+
+    try {
+      const canister = await AgentCanister.create();
+      const sessionId = await canister.getOrCreateSession('hermes');
+
+      return NextResponse.json({
+        sessionId,
+        agentId: 'hermes',
+        teacherId,
+        context: context || {},
+        createdAt: Date.now(),
+      });
+    } catch (error) {
+      if (error instanceof AgentError && error.code === 'Unauthorized') {
+        return NextResponse.json(
+          { error: 'Authentication required' },
+          { status: 401 }
+        );
+      }
+      throw error;
+    }
   } catch (error) {
+    console.error('Create Session API Error:', error);
+    
     return NextResponse.json(
-      { error: 'Failed to create session' },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

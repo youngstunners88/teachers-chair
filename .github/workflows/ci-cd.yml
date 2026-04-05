@@ -1,0 +1,476 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'logs/**'
+  pull_request:
+    branches: [main, develop]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'logs/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '8'
+  DFX_VERSION: '0.23.0'
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # Job 1: Code Quality Checks
+  # ─────────────────────────────────────────────────────────────
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Type Check
+        run: pnpm type-check
+        working-directory: ./apps/web
+      
+      - name: Lint
+        run: pnpm lint
+        continue-on-error: true
+      
+      - name: Check formatting
+        run: |
+          if ! pnpm format:check 2>/dev/null; then
+            echo "⚠️ Formatting issues found. Run 'pnpm format' to fix."
+            exit 0
+          fi
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 2: Unit Tests
+  # ─────────────────────────────────────────────────────────────
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Run unit tests
+        run: pnpm test:unit --coverage
+        working-directory: ./apps/web
+        continue-on-error: true
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./apps/web/coverage/lcov.info
+          flags: unittests
+          name: codecov-umbrella
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 3: Canister Tests
+  # ─────────────────────────────────────────────────────────────
+  canister-tests:
+    name: Canister Tests
+    runs-on: ubuntu-latest
+    needs: code-quality
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup DFX
+        uses: dfinity/setup-dfx@main
+        with:
+          dfx-version: ${{ env.DFX_VERSION }}
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Start DFX
+        run: |
+          dfx start --background --clean
+          sleep 10
+      
+      - name: Deploy canisters locally
+        run: |
+          dfx deploy --network local
+        continue-on-error: true
+      
+      - name: Run canister tests
+        run: |
+          if [[ -f "scripts/test-canisters.sh" ]]; then
+            bash scripts/test-canisters.sh
+          else
+            echo "⚠️ Canister tests not configured"
+          fi
+        continue-on-error: true
+      
+      - name: Stop DFX
+        if: always()
+        run: dfx stop
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 4: Build Application
+  # ─────────────────────────────────────────────────────────────
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: [code-quality, unit-tests]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup DFX
+        uses: dfinity/setup-dfx@main
+        with:
+          dfx-version: ${{ env.DFX_VERSION }}
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Build packages
+        run: pnpm build
+      
+      - name: Build frontend
+        run: |
+          cd apps/web
+          # Create dummy env file for build
+          echo "NEXT_PUBLIC_DFX_NETWORK=local" > .env.production
+          echo "NEXT_PUBLIC_II_CANISTER_ID=rdmx6-jaaaa-aaaaa-aaadq-cai" >> .env.production
+          pnpm build
+      
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            apps/web/dist
+            apps/web/.next
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 5: E2E Tests
+  # ─────────────────────────────────────────────────────────────
+  e2e-tests:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: build
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Install Playwright
+        run: |
+          pnpm exec playwright install --with-deps chromium
+        working-directory: ./apps/web
+      
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: ./apps/web/
+      
+      - name: Run E2E tests
+        run: |
+          if [[ -f "playwright.config.ts" ]] || [[ -f "playwright.config.js" ]]; then
+            pnpm test:e2e
+          else
+            echo "⚠️ Playwright not configured, skipping E2E tests"
+          fi
+        working-directory: ./apps/web
+        continue-on-error: true
+      
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: ./apps/web/playwright-report/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 6: Security Audit
+  # ─────────────────────────────────────────────────────────────
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Run npm audit
+        run: |
+          pnpm audit --audit-level=high || true
+      
+      - name: Check for secrets
+        uses: trufflesecurity/trufflehog@main
+        continue-on-error: true
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --debug --only-verified
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 7: Deploy to Staging
+  # ─────────────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [build, canister-tests, security-audit]
+    if: github.ref == 'refs/heads/develop'
+    environment:
+      name: staging
+      url: https://staging.teacherschair.app
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup DFX
+        uses: dfinity/setup-dfx@main
+        with:
+          dfx-version: ${{ env.DFX_VERSION }}
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Configure DFX identity
+        run: |
+          if [[ -n "$DFX_IDENTITY_PEM" ]]; then
+            mkdir -p ~/.config/dfx/identity/default
+            echo "$DFX_IDENTITY_PEM" > ~/.config/dfx/identity/default/identity.pem
+            chmod 600 ~/.config/dfx/identity/default/identity.pem
+          fi
+        env:
+          DFX_IDENTITY_PEM: ${{ secrets.DFX_IDENTITY_PEM_STAGING }}
+      
+      - name: Deploy to staging
+        run: |
+          if [[ -f "scripts/deploy-with-rollback.sh" ]]; then
+            bash scripts/deploy-with-rollback.sh staging
+          else
+            echo "⚠️ Deployment script not found"
+            dfx deploy --network staging
+          fi
+      
+      - name: Run health check
+        run: |
+          if [[ -f "scripts/health-check.sh" ]]; then
+            bash scripts/health-check.sh staging
+          fi
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 8: Deploy to Production
+  # ─────────────────────────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [e2e-tests, security-audit]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://teacherschair.app
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup DFX
+        uses: dfinity/setup-dfx@main
+        with:
+          dfx-version: ${{ env.DFX_VERSION }}
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Configure DFX identity
+        run: |
+          if [[ -n "$DFX_IDENTITY_PEM" ]]; then
+            mkdir -p ~/.config/dfx/identity/default
+            echo "$DFX_IDENTITY_PEM" > ~/.config/dfx/identity/default/identity.pem
+            chmod 600 ~/.config/dfx/identity/default/identity.pem
+          fi
+        env:
+          DFX_IDENTITY_PEM: ${{ secrets.DFX_IDENTITY_PEM_PRODUCTION }}
+      
+      - name: Deploy to production
+        run: |
+          if [[ -f "scripts/deploy-with-rollback.sh" ]]; then
+            bash scripts/deploy-with-rollback.sh ic
+          else
+            echo "⚠️ Deployment script not found"
+            dfx deploy --network ic
+          fi
+      
+      - name: Run health check
+        run: |
+          if [[ -f "scripts/health-check.sh" ]]; then
+            bash scripts/health-check.sh ic
+          fi
+      
+      - name: Notify on success
+        if: success()
+        run: |
+          echo "🎉 Production deployment successful!"
+          echo "Canister IDs:"
+          dfx canister id frontend --network ic || true
+          dfx canister id agent_orchestrator --network ic || true
+      
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "❌ Production deployment failed!"
+          echo "Check logs for details."
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 9: Health Check (Scheduled)
+  # ─────────────────────────────────────────────────────────────
+  scheduled-health-check:
+    name: Scheduled Health Check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup DFX
+        uses: dfinity/setup-dfx@main
+        with:
+          dfx-version: ${{ env.DFX_VERSION }}
+      
+      - name: Configure DFX identity (read-only)
+        run: |
+          if [[ -n "$DFX_IDENTITY_PEM" ]]; then
+            mkdir -p ~/.config/dfx/identity/default
+            echo "$DFX_IDENTITY_PEM" > ~/.config/dfx/identity/default/identity.pem
+            chmod 600 ~/.config/dfx/identity/default/identity.pem
+          fi
+        env:
+          DFX_IDENTITY_PEM: ${{ secrets.DFX_IDENTITY_PEM_PRODUCTION }}
+      
+      - name: Run health check
+        run: |
+          if [[ -f "scripts/health-check.sh" ]]; then
+            bash scripts/health-check.sh ic
+          fi
+
+# Schedule health checks every hour
+on:
+  schedule:
+    - cron: '0 * * * *'

@@ -8,23 +8,76 @@
     "build": "turbo run build",
     "start": "turbo run start",
     "lint": "turbo run lint",
+    "lint:fix": "eslint --fix .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "type-check": "turbo run type-check",
     "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:e2e": "turbo run test:e2e",
+    "test:canister": "bash scripts/test-canisters.sh",
+    "test:ci": "pnpm lint && pnpm type-check && pnpm test:unit",
+    "coverage": "vitest run --coverage",
     "db:generate": "supabase db diff -f",
     "db:migrate": "supabase db push",
-    "db:seed": "node scripts/seed-demo.js",
-    "canister:deploy": "dfx deploy",
-    "canister:local": "dfx start --clean && dfx deploy",
-    "postinstall": "echo 'Skipping db:generate'"
+    "db:seed": "tsx scripts/seed-demo.ts",
+    "db:backup": "bash scripts/backup-db.sh",
+    "db:reset": "supabase db reset",
+    "canister:deploy:local": "dfx deploy",
+    "canister:deploy:staging": "bash scripts/deploy-with-rollback.sh staging",
+    "canister:deploy:ic": "bash scripts/deploy-with-rollback.sh ic",
+    "canister:test": "bash scripts/test-canisters.sh",
+    "canister:backup": "bash scripts/backup-canisters.sh",
+    "canister:status": "dfx canister status --all",
+    "health:check": "bash scripts/health-check.sh ic",
+    "health:check:local": "bash scripts/health-check.sh local",
+    "module:check": "bash scripts/module-health-check.sh",
+    "module:check:json": "bash scripts/module-health-check.sh --json",
+    "module:check:fix": "bash scripts/module-health-check.sh --fix",
+    "module:check:verbose": "bash scripts/module-health-check.sh --verbose",
+    "security:audit": "pnpm audit --audit-level=high",
+    "security:scan": "bash scripts/security-audit.sh",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "postinstall": "echo 'Run pnpm db:generate to update types'",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish",
+    "prepare": "husky install || true"
   },
   "devDependencies": {
-    "@types/node": "25.5.0",
+    "@changesets/cli": "^2.27.1",
+    "@types/node": "20.11.0",
     "@types/react": "19.2.14",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.2",
+    "prettier": "^3.2.5",
     "turbo": "^2.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.4.5",
+    "vitest": "^1.5.0"
   },
-  "packageManager": "pnpm@8.0.0",
+  "packageManager": "pnpm@8.15.0",
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  }
 }

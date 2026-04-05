@@ -1,20 +1,70 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["**/.env.*local"],
+  "globalDependencies": [
+    "**/.env.*local",
+    "tsconfig.json"
+  ],
+  "globalEnv": [
+    "NEXT_PUBLIC_DFX_NETWORK",
+    "NEXT_PUBLIC_AGENT_CANISTER_ID",
+    "NEXT_PUBLIC_MEMORY_CANISTER_ID",
+    "NEXT_PUBLIC_GOVERNANCE_CANISTER_ID",
+    "NEXT_PUBLIC_TOKEN_CANISTER_ID",
+    "NEXT_PUBLIC_II_CANISTER_ID",
+    "NEXT_PUBLIC_CAFFEINE_AI_CANISTER_ID"
+  ],
   "pipeline": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "NEXT_PUBLIC_DFX_NETWORK",
+        "NEXT_PUBLIC_AGENT_CANISTER_ID",
+        "NEXT_PUBLIC_MEMORY_CANISTER_ID",
+        "NEXT_PUBLIC_GOVERNANCE_CANISTER_ID",
+        "NEXT_PUBLIC_TOKEN_CANISTER_ID",
+        "NEXT_PUBLIC_II_CANISTER_ID",
+        "NEXT_PUBLIC_CAFFEINE_AI_CANISTER_ID"
+      ]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": [
+        "NEXT_PUBLIC_DFX_NETWORK",
+        "NEXT_PUBLIC_AGENT_CANISTER_ID",
+        "NEXT_PUBLIC_MEMORY_CANISTER_ID",
+        "NEXT_PUBLIC_GOVERNANCE_CANISTER_ID",
+        "NEXT_PUBLIC_TOKEN_CANISTER_ID",
+        "NEXT_PUBLIC_II_CANISTER_ID",
+        "NEXT_PUBLIC_CAFFEINE_AI_CANISTER_ID"
+      ]
+    },
+    "start": {
+      "dependsOn": ["build"],
+      "cache": false
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^build"]
+    },
+    "lint:fix": {
+      "cache": false
+    },
+    "type-check": {
+      "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^test"]
+      "dependsOn": ["build"]
+    },
+    "test:unit": {
+      "dependsOn": [],
+      "outputs": ["coverage/**"]
+    },
+    "test:e2e": {
+      "dependsOn": ["build"]
+    },
+    "clean": {
+      "cache": false
     }
   }
 }
